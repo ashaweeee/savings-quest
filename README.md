@@ -9,7 +9,7 @@ No server, no sign-up, no accounts. Use the live app at **https://ashaweeee.gith
 - **Goal progress ring**: progress toward a yearly growth goal in total worth (Gross Worth), measured from the previous December's balance.
 - **Projection**: whether you are on pace to hit the goal and when.
 - **Monthly breakdown**: month-by-month change, take-home pay, and where the year's gain came from (you added, work added, interest and market, stocks and bonds).
-- **Where my money is**: every account grouped into Cash & CDs, Retirement, and Stocks & bonds.
+- **Where my money is**: every account grouped into Cash & CDs, Retirement, and Stocks & bonds. Every account, including multiple CDs, is listed separately by default. Under **Goal and accounts**, giving two or more accounts the same optional **Dashboard group** name shows them as one combined row here, while they stay separate everywhere else.
 - **Month-end check-in**: a step-by-step walkthrough to enter each account's balance, with "I added", "Work added", and "Moved" boxes.
 - **Badges, streaks, and confetti** for check-ins, growth streaks, and goal milestones.
 - **Spreadsheet import**: load an Excel or CSV savings sheet and fill in accounts, history, and charts automatically.

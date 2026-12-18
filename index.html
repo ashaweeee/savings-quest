@@ -103,6 +103,7 @@
   .mshare { height:8px; border-radius:4px; background:var(--field); overflow:hidden; } .mshare i { display:block; height:100%; }
   @media (max-width:640px) { .mrow { grid-template-columns: 1fr 100px 80px; } .mshare { display:none; } }
   .acct3 select { width:auto; padding:5px 8px; font-size:13px; }
+  .acct3 .linkin { width:auto; min-width:150px; flex:0 1 190px; padding:5px 8px; font-size:13px; }
   .paylist { max-height:260px; overflow:auto; margin-top:10px; font-size:14px; }
   .paylist div { display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid var(--line); }
   .x { background:none; color:var(--muted); padding:0 6px; }
@@ -259,25 +260,6 @@ function defaults() {
     balances: {}, paychecks: [], added: {}
   };
 }
-// Combines separate CD accounts held at the same bank into one account, keeping every month's total.
-function mergeCds(d) {
-  const ids = d.accounts.filter(a => /\bcd\b/i.test(a.name)).map(a => a.id);
-  if (ids.length < 2 || d.accounts.some(a => /combined cds/i.test(a.name))) return;
-  const olds = d.accounts.filter(a => ids.includes(a.id)), first = d.accounts.findIndex(a => ids.includes(a.id)), run = {};
-  Object.keys(d.balances).sort().forEach(k => {
-    ids.forEach(id => { if (d.balances[k][id] != null) run[id] = d.balances[k][id]; });
-    if (ids.some(id => d.balances[k][id] != null)) d.balances[k].cds = ids.reduce((t, id) => t + (run[id] || 0), 0);
-    ids.forEach(id => delete d.balances[k][id]);
-  });
-  for (const m of Object.keys(d.added)) {
-    let mv = null;
-    ids.forEach(id => { const e = d.added[m][id]; if (e) { if (e.move != null) mv = (mv || 0) + e.move; delete d.added[m][id]; } });
-    if (mv != null) d.added[m].cds = {move: mv};
-    if (!Object.keys(d.added[m]).length) delete d.added[m];
-  }
-  d.accounts = d.accounts.filter(a => !ids.includes(a.id));
-  d.accounts.splice(first, 0, {id:'cds', name:'Summit Credit Union (combined CDs)', goal: olds.some(a => a.goal), stock:false, contrib:false, employer:false, moves:true, group:'cash'});
-}
 function migrate(d) {
   if (!d || !d.accounts) return defaults();
   if (!d.goal || !d.goal.yearly) d.goal = { name:'Add to savings each year', yearly:5000, year:new Date().getFullYear() };
@@ -293,7 +275,6 @@ function migrate(d) {
   for (const m of Object.keys(d.added)) {   // older single-number entries -> first account you add to
     if (typeof d.added[m] === 'number') { const c = d.accounts.find(a => a.contrib); if (c) d.added[m] = {[c.id]: {mine: d.added[m]}}; else delete d.added[m]; }
   }
-  mergeCds(d);
   return d;
 }
 const DEMO = {"note": "DEMO DATA - fictional accounts and made-up balances for demonstration only.", "goal": {"name": "Demo goal: add to savings this year", "yearly": 5000, "year": 2026}, "accounts": [{"id": "maple", "name": "Maple Bank savings", "goal": true, "stock": false, "contrib": true, "employer": false, "moves": true, "group": "cash"}, {"id": "summit", "name": "Summit Credit Union (combined CDs)", "goal": true, "stock": false, "contrib": false, "employer": false, "moves": true, "group": "cash"}, {"id": "harbor401k", "name": "Harbor 401(k)", "goal": true, "stock": false, "contrib": true, "employer": true, "moves": false, "group": "retirement"}, {"id": "cedarira", "name": "Cedar Brokerage IRA", "goal": true, "stock": false, "contrib": true, "employer": false, "moves": false, "group": "retirement"}, {"id": "bonds", "name": "Savings bonds", "goal": true, "stock": true, "contrib": false, "employer": false, "moves": false, "group": "stocks"}, {"id": "stocka", "name": "Stock A", "goal": true, "stock": true, "contrib": false, "employer": false, "moves": false, "group": "stocks"}, {"id": "stockb", "name": "Stock B", "goal": true, "stock": true, "contrib": false, "employer": false, "moves": false, "group": "stocks"}], "balances": {"2025-12": {"maple": 3000.0, "summit": 12000.0, "harbor401k": 8000.0, "cedarira": 5000.0, "bonds": 1500.0, "stocka": 4000.0, "stockb": 2500.0}, "2026-01": {"maple": 3250.0, "summit": 12040.0, "harbor401k": 8350.0, "cedarira": 5100.0, "bonds": 1504.0, "stocka": 4120.0, "stockb": 2470.0}, "2026-02": {"maple": 3510.0, "summit": 12081.0, "harbor401k": 8705.0, "cedarira": 5205.0, "bonds": 1508.0, "stocka": 4050.0, "stockb": 2560.0}, "2026-03": {"maple": 3765.0, "summit": 12122.0, "harbor401k": 9060.0, "cedarira": 5300.0, "bonds": 1512.0, "stocka": 4230.0, "stockb": 2610.0}, "2026-04": {"maple": 4020.0, "summit": 12163.0, "harbor401k": 9400.0, "cedarira": 5290.0, "bonds": 1516.0, "stocka": 4310.0, "stockb": 2580.0}, "2026-05": {"maple": 4285.0, "summit": 12205.0, "harbor401k": 9760.0, "cedarira": 5410.0, "bonds": 1520.0, "stocka": 4400.0, "stockb": 2660.0}, "2026-06": {"maple": 4540.0, "summit": 12247.0, "harbor401k": 10120.0, "cedarira": 5525.0, "bonds": 1525.0, "stocka": 4360.0, "stockb": 2720.0}, "2026-07": {"maple": 4805.0, "summit": 12289.0, "harbor401k": 10470.0, "cedarira": 5630.0, "bonds": 1529.0, "stocka": 4490.0, "stockb": 2790.0}, "2026-08": {"maple": 5060.0, "summit": 12331.0, "harbor401k": 10830.0, "cedarira": 5740.0, "bonds": 1533.0, "stocka": 4580.0, "stockb": 2750.0}, "2026-09": {"maple": 5325.0, "summit": 12374.0, "harbor401k": 11190.0, "cedarira": 5850.0, "bonds": 1538.0, "stocka": 4660.0, "stockb": 2830.0}, "2026-10": {"maple": 5585.0, "summit": 12417.0, "harbor401k": 11550.0, "cedarira": 5965.0, "bonds": 1542.0, "stocka": 4740.0, "stockb": 2900.0}, "2026-11": {"maple": 5850.0, "summit": 12460.0, "harbor401k": 11910.0, "cedarira": 6080.0, "bonds": 1547.0, "stocka": 4830.0, "stockb": 2960.0}}, "added": {"2026-01": {"maple": {"mine": 250}, "harbor401k": {"mine": 200, "work": 100}, "cedarira": {"mine": 100}}, "2026-02": {"maple": {"mine": 250}, "harbor401k": {"mine": 200, "work": 100}, "cedarira": {"mine": 100}}, "2026-03": {"maple": {"mine": 250}, "harbor401k": {"mine": 200, "work": 100}, "cedarira": {"mine": 100}, "stocka": {"mine": 0}}, "2026-04": {"maple": {"mine": 250}, "harbor401k": {"mine": 200, "work": 100}, "cedarira": {"mine": 100}}, "2026-05": {"maple": {"mine": 250}, "harbor401k": {"mine": 200, "work": 100}, "cedarira": {"mine": 100}}, "2026-06": {"maple": {"mine": 250}, "harbor401k": {"mine": 200, "work": 100}, "cedarira": {"mine": 100}, "stocka": {"mine": 0}}, "2026-07": {"maple": {"mine": 250}, "harbor401k": {"mine": 200, "work": 100}, "cedarira": {"mine": 100}}, "2026-08": {"maple": {"mine": 250}, "harbor401k": {"mine": 200, "work": 100}, "cedarira": {"mine": 100}}, "2026-09": {"maple": {"mine": 250}, "harbor401k": {"mine": 200, "work": 100}, "cedarira": {"mine": 100}, "stocka": {"mine": 0}}, "2026-10": {"maple": {"mine": 250}, "harbor401k": {"mine": 200, "work": 100}, "cedarira": {"mine": 100}}, "2026-11": {"maple": {"mine": 250}, "harbor401k": {"mine": 200, "work": 100}, "cedarira": {"mine": 100}}}, "paychecks": [{"id": "demo005", "date": "2026-01-05", "amount": 1500.0}, {"id": "demo019", "date": "2026-01-19", "amount": 1500.0}, {"id": "demo105", "date": "2026-02-05", "amount": 1500.0}, {"id": "demo119", "date": "2026-02-19", "amount": 1500.0}, {"id": "demo205", "date": "2026-03-05", "amount": 1500.0}, {"id": "demo219", "date": "2026-03-19", "amount": 1500.0}, {"id": "demo305", "date": "2026-04-05", "amount": 1500.0}, {"id": "demo319", "date": "2026-04-19", "amount": 1500.0}, {"id": "demo405", "date": "2026-05-05", "amount": 1500.0}, {"id": "demo419", "date": "2026-05-19", "amount": 1500.0}, {"id": "demo505", "date": "2026-06-05", "amount": 1500.0}, {"id": "demo519", "date": "2026-06-19", "amount": 1500.0}, {"id": "demo605", "date": "2026-07-05", "amount": 1500.0}, {"id": "demo619", "date": "2026-07-19", "amount": 1500.0}, {"id": "demo705", "date": "2026-08-05", "amount": 1500.0}, {"id": "demo719", "date": "2026-08-19", "amount": 1500.0}, {"id": "demo805", "date": "2026-09-05", "amount": 1500.0}, {"id": "demo819", "date": "2026-09-19", "amount": 1500.0}, {"id": "demo905", "date": "2026-10-05", "amount": 1500.0}, {"id": "demo919", "date": "2026-10-19", "amount": 1500.0}, {"id": "demo1005", "date": "2026-11-05", "amount": 1500.0}, {"id": "demo1019", "date": "2026-11-19", "amount": 1500.0}]};
@@ -434,19 +415,40 @@ function drawMonthBars(P) {
 
 // "Where my money is": every account at the latest check-in, grouped, with change since the month before.
 const MONEY_GROUPS = [['cash', 'Cash & CDs', 'var(--good)'], ['retirement', 'Retirement', 'var(--accent2)'], ['stocks', 'Stocks & bonds', 'var(--blue)']];
+// Dashboard rows: accounts that share a link group (2 or more) roll up into one combined row.
+function dashboardRows(last, prev) {
+  const linkOf = a => (a.link || '').trim(), counts = {};
+  S.accounts.forEach(a => { const k = linkOf(a).toLowerCase(); if (k) counts[k] = (counts[k] || 0) + 1; });
+  const rows = [], seen = {};
+  for (const a of S.accounts) {
+    const k = linkOf(a).toLowerCase();
+    if (!k || counts[k] < 2) { rows.push({name: a.name, group: a.group, now: balanceOf(a.id, last), before: balanceOf(a.id, prev)}); continue; }
+    if (seen[k]) continue;
+    seen[k] = true;
+    const members = S.accounts.filter(x => linkOf(x).toLowerCase() === k);
+    rows.push({
+      name: linkOf(members[0]), group: members[0].group,
+      now: members.reduce((t, x) => t + balanceOf(x.id, last), 0),
+      before: members.reduce((t, x) => t + balanceOf(x.id, prev), 0),
+      note: members.length + ' linked accounts: ' + members.map(x => x.name).join(', ')
+    });
+  }
+  return rows;
+}
+
 function drawMoney() {
   const em = enteredMonths(), box = $('moneycard');
   if (!em.length) { box.innerHTML = ''; return; }
   const last = em[em.length - 1], prev = addMonths(last, -1), hasPrev = em.length > 1;
-  const rows = S.accounts.map(a => ({a, now: balanceOf(a.id, last), before: balanceOf(a.id, prev)}));
+  const rows = dashboardRows(last, prev);
   const total = rows.reduce((t, r) => t + r.now, 0), before = rows.reduce((t, r) => t + r.before, 0);
   const chg = (n, p) => hasPrev ? `<span class="${n - p >= 0 ? 'pos' : 'neg'}">${signed(n - p)}</span>` : '';
   box.innerHTML = `<div class="mhead"><h2 style="margin:0">Where my money is</h2><div><span class="mtotal">${money2(total)}</span> <span class="muted" style="font-size:13px">${chg(total, before)}${hasPrev ? ' vs ' + mlabel(prev) : ''}</span></div></div>` +
     MONEY_GROUPS.map(([key, name, color]) => {
-      const list = rows.filter(r => (r.a.group || 'cash') === key);
+      const list = rows.filter(r => (r.group || 'cash') === key);
       if (!list.length) return '';
       return `<div class="mgrphead"><span><i style="background:${color}"></i>${name}</span><span>${money2(list.reduce((t, r) => t + r.now, 0))}</span></div>` +
-        list.map(r => `<div class="mrow"><span>${esc(r.a.name)}</span><span class="num">${money2(r.now)}</span><span class="num">${chg(r.now, r.before)}</span><span class="mshare"><i style="width:${total > 0 ? Math.max(0, r.now / total * 100) : 0}%;background:${color}"></i></span></div>`).join('');
+        list.map(r => `<div class="mrow"><span>${esc(r.name)}${r.note ? `<br><small class="muted">${esc(r.note)}</small>` : ''}</span><span class="num">${money2(r.now)}</span><span class="num">${chg(r.now, r.before)}</span><span class="mshare"><i style="width:${total > 0 ? Math.max(0, r.now / total * 100) : 0}%;background:${color}"></i></span></div>`).join('');
     }).join('');
 }
 
@@ -508,7 +510,10 @@ function renderAccounts() {
     `<div class="acct3"><input value="${esc(a.name)}" onchange="renameAcct('${a.id}', this.value)">` +
     chk(a, 'goal', 'In goal') + chk(a, 'contrib', 'I add money') + chk(a, 'employer', 'Work adds') + chk(a, 'stock', 'Stocks') +
     `<select onchange="setGroup('${a.id}', this.value)" aria-label="Group">${[['cash', 'Cash & CDs'], ['retirement', 'Retirement'], ['stocks', 'Stocks & bonds']].map(g => `<option value="${g[0]}" ${a.group === g[0] ? 'selected' : ''}>${g[1]}</option>`).join('')}</select>` +
-    `<button class="ghost tiny" onclick="removeAcct('${a.id}')">Remove</button></div>`).join('');
+    `<input class="linkin" list="linkGroups" value="${esc(a.link || '')}" placeholder="Dashboard group (optional)" aria-label="Dashboard group for ${esc(a.name)}" title="Accounts with the same dashboard group show as one combined row on the dashboard" onchange="setLink('${a.id}', this.value)">` +
+    `<button class="ghost tiny" onclick="removeAcct('${a.id}')">Remove</button></div>`).join('') +
+    `<datalist id="linkGroups">${[...new Set(S.accounts.map(x => (x.link || '').trim()).filter(Boolean))].map(g => `<option value="${esc(g)}"></option>`).join('')}</datalist>` +
+    (S.accounts.length > 1 ? '<p class="muted" style="font-size:13px; margin-top:6px">Optional: give two or more accounts the same <b>Dashboard group</b> name to show them as one combined row under Where my money is. They stay separate here and in the month-end check-in. Clear the name to unlink.</p>' : '');
 }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
@@ -606,6 +611,7 @@ function saveGoal() {
 }
 function setYear(y) { S.goal.year = Number(y); save(); render(); }
 function addAccount() { const n = $('newAcct').value.trim(); if (!n) return; S.accounts.push({id: uid(), name: n, goal: true, stock: false, contrib: false, employer: false, moves: false, group: 'cash'}); $('newAcct').value = ''; save(); render(); }
+function setLink(id, v) { const a = S.accounts.find(x => x.id === id); a.link = v.trim(); if (!a.link) delete a.link; save(); render(); }
 function renameAcct(id, name) { S.accounts.find(a => a.id === id).name = name; save(); render(); }
 function setGroup(id, g) { S.accounts.find(a => a.id === id).group = g; save(); render(); }
 function toggleFlag(id, key, on) { S.accounts.find(a => a.id === id)[key] = on; save(); render(); }
