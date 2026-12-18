@@ -1,0 +1,17 @@
+{
+ "note": "DEMO DATA - made-up values",
+ "shares": {
+  "stocka": 40,
+  "stockb": 25
+ },
+ "bonds": [
+  {
+   "denomination": 500,
+   "issue_date": "01/2000"
+  },
+  {
+   "denomination": 100,
+   "issue_date": "06/2001"
+  }
+ ]
+}

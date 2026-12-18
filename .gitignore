@@ -1,0 +1,9 @@
+# Personal balance data and history stays local
+*.json
+!sample/*.json
+monthly/inputs/
+monthly/updates/
+monthly/ledger.json
+monthly/config.json
+.plexi/
+.DS_Store
