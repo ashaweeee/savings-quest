@@ -12,6 +12,7 @@ No server, no sign-up, no accounts. Use the live app at **https://ashaweeee.gith
 - **Where my money is**: every account grouped into Cash & CDs, Retirement, and Stocks & bonds.
 - **Month-end check-in**: a step-by-step walkthrough to enter each account's balance, with "I added", "Work added", and "Moved" boxes.
 - **Badges, streaks, and confetti** for check-ins, growth streaks, and goal milestones.
+- **Spreadsheet import**: load an Excel or CSV savings sheet and fill in accounts, history, and charts automatically.
 - **Backups**: "Save backup" downloads a JSON copy, "Load backup" restores one, and "Add history" merges contribution history from a file.
 
 ## Try it with demo data
@@ -25,6 +26,18 @@ On a first visit the page shows **made-up demo data** with fictional accounts an
 The same demo data is in `sample/demo-backup.json`.
 
 Demo accounts (all fictional): Maple Bank savings, Summit Credit Union (combined CDs), Harbor 401(k), Cedar Brokerage IRA, savings bonds, Stock A, and Stock B.
+
+## Import from Excel or CSV
+
+Already tracking savings in a spreadsheet? Click **Import Excel / CSV** and choose an .xlsx, .xls, or .csv file. The file is read only in your browser and never uploaded.
+
+- Detects three common layouts automatically: months down the rows with accounts across the columns, accounts down the rows with months across the columns, or a long list with Date, Account, and Balance columns. You can switch the layout if the guess is wrong.
+- Handles title rows above the table, multiple sheets (pick one from the Sheet list), common date formats (Excel dates, 2026-01, 1/31/2026, Jan 2026, January 2026, Jan-26), and currency formatting such as $1,234.56 or (50.00).
+- Skips rows and columns named Total, Grand Total, Net Worth, Gross Worth, Sum, Change, or Notes so totals are not counted twice.
+- Shows a preview where you can include or exclude accounts, rename them, change their category, set your yearly goal, and choose **Replace existing data** or **Merge into existing data**.
+- **Download template (.xlsx)** in the same window gives a starter spreadsheet with example accounts and months.
+
+Spreadsheet reading uses [SheetJS Community Edition](https://sheetjs.com/) 0.20.3 (Apache-2.0), stored in `vendor/`.
 
 ## Monthly update scripts
 

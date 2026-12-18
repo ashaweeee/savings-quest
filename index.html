@@ -108,6 +108,17 @@
   .x { background:none; color:var(--muted); padding:0 6px; }
   .demobar { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin:-4px 0 16px; padding:10px 14px; border:1px dashed var(--accent2); border-radius:14px; background:var(--card); font-size:14px; }
   .demobar[hidden] { display:none; }
+  .modalbg { position:fixed; inset:0; background:rgba(0,0,0,.55); display:flex; align-items:flex-start; justify-content:center; padding:30px 14px; overflow:auto; z-index:50; }
+  .modalbg[hidden] { display:none; }
+  .modal { width:min(760px, 100%); background:var(--bg); }
+  .modal select, .modal input[type=number], .modal input:not([type]) { width:auto; max-width:100%; }
+  .xlmeta { display:flex; gap:18px; flex-wrap:wrap; align-items:flex-end; margin-bottom:10px; }
+  .xltable { width:100%; border-collapse:collapse; font-size:14px; }
+  .xltable th, .xltable td { padding:6px 6px; border-bottom:1px solid var(--line); text-align:left; }
+  .xltable input[type=checkbox], .xltable input[type=radio] { width:auto; }
+  .xltable td input:not([type=checkbox]) { min-width:160px; }
+  .chk { display:flex; align-items:center; gap:6px; color:var(--ink); font-size:14px; margin:4px 0; } .chk input { width:auto; }
+  .modalfoot { display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; margin-top:16px; }
   .demobar .row2 { display:flex; gap:8px; flex-wrap:wrap; }
 </style>
 </head>
@@ -119,6 +130,7 @@
       <select id="theme" onchange="setTheme(this.value)" aria-label="Night or day">
         <option value="auto">Auto</option><option value="night">Night</option><option value="day">Day</option>
       </select>
+      <button class="tiny" onclick="openSheetImport()">Import Excel / CSV</button>
       <button class="ghost tiny" onclick="exportData()">Save backup</button>
       <button class="ghost tiny" onclick="document.getElementById('imp').click()">Load backup</button>
       <button class="ghost tiny" onclick="document.getElementById('hist').click()">Add history</button>
@@ -130,7 +142,7 @@
   </header>
 
   <div class="demobar" id="demoBar" hidden>
-    <span><b>Demo data</b> with made-up accounts and numbers. Click <b>Start fresh</b> or edit anything to track your own. Everything you enter is saved only in this browser, on this device.</span>
+    <span><b>Demo data</b> with made-up accounts and numbers. Click <b>Start fresh</b>, <b>Import Excel / CSV</b>, or edit anything to track your own. Everything you enter is saved only in this browser, on this device.</span>
     <span class="row2"><button class="tiny" onclick="startFresh()">Start fresh</button></span>
   </div>
 
@@ -214,6 +226,21 @@
   </div>
 </div>
 
+
+<div class="modalbg" id="xlModal" hidden onclick="if (event.target === this) closeSheetImport()">
+  <div class="card modal" role="dialog" aria-modal="true" aria-labelledby="xlTitle">
+    <div class="mhead"><h2 id="xlTitle" style="margin:0">Import Excel / CSV</h2><button class="ghost tiny" onclick="closeSheetImport()">Close</button></div>
+    <p class="muted" style="font-size:14px">Your spreadsheet stays on this device. Nothing is uploaded.</p>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px">
+      <input id="xlFile" type="file" accept=".xlsx,.xls,.csv" onchange="onSheetFile(this)" aria-label="Spreadsheet file" style="width:auto; max-width:100%">
+      <button class="ghost tiny" onclick="downloadTemplate()">Download template (.xlsx)</button>
+    </div>
+    <div id="xlBody"></div>
+    <div class="modalfoot"><button class="ghost" onclick="closeSheetImport()">Cancel</button><button id="xlImportBtn" onclick="applySheetImport()" disabled>Import</button></div>
+  </div>
+</div>
+<script src="vendor/xlsx.full.min.js"></script>
+<script src="import-sheet.js"></script>
 <script>
 const KEY = 'savingsQuest.v1';
 const money = n => (n < 0 ? '-' : '') + '$' + Math.abs(Math.round(n)).toLocaleString();
